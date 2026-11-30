@@ -739,6 +739,8 @@ interface DesktopIndependentWindowSchemaBase {
   inputEventsOutput?: JSONOutputOptions
   /** Whether to also record the audio of the window's application. Defaults to `false`. */
   include_audio?: boolean
+  /** What happens when child windows of the window stick out of its frame, see {@link ChildWindows}. Defaults to `'scaleWindowToFit'`. */
+  childWindows?: ChildWindows
 }
 
 /**
@@ -808,6 +810,21 @@ export type ColorSpace = 'sRGB' | 'displayP3'
  * @group Recording Schemas
  */
 export type SystemAudioMode = 'exclude' | 'include'
+
+/**
+ * What a desktop independent window recording does when child windows of the window, like menus, popovers and the
+ * Writing Tools button, stick out of its frame.
+ *
+ * - `'scaleWindowToFit'`: records the window together with the child windows that stick out of it, as ScreenCaptureKit
+ *   captures them. The recording keeps its size, so while a child window sticks out the window is scaled down to fit it
+ *   in, with black bars along the edges.
+ * - `'cropToWindowFrame'`: records only the window: the child windows are cut off at the window's edges, and the window
+ *   keeps its size in the recording. The parts of child windows that lie within the window's frame are recorded. While
+ *   something sticks out, the window is scaled back up from the smaller capture, so it is a little less sharp.
+ *
+ * @group Recording Schemas
+ */
+export type ChildWindows = 'scaleWindowToFit' | 'cropToWindowFrame'
 
 /**
  * Enumeration specifying the backend to use for system audio recording.
