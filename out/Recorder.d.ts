@@ -698,22 +698,21 @@ export type SignalKind =
  */
 'muted'
 /**
- * The microphone or camera in {@link Signal.source} is disconnected, so it delivers no audio or
- * video at all.
+ * The microphone, camera or Apple device in {@link Signal.source} is gone, so nothing is recorded
+ * from it.
  *
- * Raised as soon as the microphone is no longer available, for example because it was unplugged
- * or because the lid of the MacBook with the built-in microphone was closed. Cleared as soon as
- * it is available again. Also reported while the recording is paused. By default the recording is
- * aborted with a `microphoneUnavailable` error. When it continues, the time the microphone is gone
- * is recorded as silence, and a microphone that comes back with the same id is recorded again. The
- * id of a USB microphone without a serial number includes the port it is plugged into, so plugged
- * into another port it is a different microphone that isn't picked up.
+ * Raised immediately, also while paused. By default the recording aborts with the source's error:
  *
- * For a camera it's raised as soon as the camera stops delivering video because it was unplugged,
- * also while the recording is paused. The camera isn't picked up again during the recording, so
- * the signal stays until the recording ends. By default the recording is aborted with a
- * `cameraUnavailable` error. When it continues, the video shows the camera's last frame until the
- * recording ends.
+ * - **Microphone** (unplugged, or the MacBook lid closed): `microphoneUnavailable`. When the
+ *   recording continues it records silence, and clears once a microphone with the same id is back.
+ *   A USB microphone without a serial number has a port-specific id, so it must return to the same
+ *   port.
+ * - **Camera**: `cameraUnavailable`. When the recording continues the video freezes on the last
+ *   frame.
+ * - **Apple device**: `appleDeviceUnavailable`. When the recording continues nothing more is
+ *   recorded from it, also after it reconnects.
+ *
+ * Cameras and Apple devices aren't picked up again, so their signal stays until the recording ends.
  */
  | 'disconnected'
 /**
@@ -740,12 +739,12 @@ export type SignalKind =
  */
  | 'applicationClosed'
 /**
- * The camera in {@link Signal.source} stopped delivering video while it is still connected.
+ * The camera or Apple device in {@link Signal.source} stopped delivering video, but is still
+ * connected.
  *
- * Raised as soon as the camera's capture session reports that it failed, also while the recording
- * is paused. A camera that stopped because it was unplugged is reported as `disconnected` instead.
- * The camera isn't picked up again during the recording, so the signal stays until the recording
- * ends, and the video shows the camera's last frame until then. By default the recording continues.
+ * Raised when its capture session fails, also while paused; an unplugged one raises `disconnected`
+ * instead. It isn't restarted, so the signal stays until the recording ends and a camera's video
+ * freezes on the last frame. By default the recording continues.
  */
  | 'noVideo'
 /**
@@ -775,6 +774,7 @@ export type SignalAction = 'continue' | 'abort';
  *
  * - `microphone`: the microphone with the given `id`.
  * - `camera`: the camera with the given `id`.
+ * - `appleDevice`: the iPhone or iPad with the given `id`, recorded by an `appleDevice` item.
  * - `systemAudio`: the system or application audio recorded by the schema item at `itemIndex` in
  *   the `items` the recorder was created with, including the audio of a display or window
  *   recording. With a single system audio item there is no need to look at the index.
@@ -786,6 +786,9 @@ export type SignalSource = {
     id: string;
 } | {
     type: 'camera';
+    id: string;
+} | {
+    type: 'appleDevice';
     id: string;
 } | {
     type: 'systemAudio';
