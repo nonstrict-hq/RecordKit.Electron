@@ -439,6 +439,16 @@ export interface RecorderSettings {
    */
   noAudioDuration?: number
   /**
+   * How long, in seconds, a camera or Apple device has to deliver no video frames while recording
+   * before a `noVideo` {@link Signal} is raised for it. Defaults to `10`.
+   *
+   * Only recording time counts, so time before the recording starts and while it is paused doesn't,
+   * and neither does time the source is disconnected or its capture failed. The signal clears as
+   * soon as a frame arrives.
+   * Set to `0` to never raise the signal.
+   */
+  noVideoDuration?: number
+  /**
    * Whether recordings are written so their files stay readable after a crash. Defaults to `true`.
    *
    * When enabled, media files are written in fragments of one second while recording, so a crash,
@@ -1035,6 +1045,17 @@ export type SignalKind =
    */
   | 'disconnected'
   /**
+   * The capture session of the microphone, camera or Apple device in {@link Signal.source} failed
+   * while the source is still connected, so nothing more is recorded from it.
+   *
+   * Raised as soon as the session reports a runtime error, also while paused. The session isn't
+   * restarted, so the signal stays until the recording ends. An unplugged source raises
+   * `disconnected` instead. By default the recording aborts with `microphoneUnavailable`,
+   * `cameraUnavailable` or `appleDeviceUnavailable`, with the session's error under
+   * `underlyingError` in its user info.
+   */
+  | 'captureFailed'
+  /**
    * The source delivered no audio for {@link RecorderSettings.noAudioDuration} of recording: only
    * digital silence, or no audio at all.
    *
@@ -1058,12 +1079,13 @@ export type SignalKind =
    */
   | 'applicationClosed'
   /**
-   * The camera or Apple device in {@link Signal.source} stopped delivering video, but is still
-   * connected.
+   * The camera or Apple device in {@link Signal.source} delivered no video for
+   * {@link RecorderSettings.noVideoDuration} of recording, while it's connected and its capture
+   * hasn't failed.
    *
-   * Raised when its capture session fails, also while paused; an unplugged one raises `disconnected`
-   * instead. It isn't restarted, so the signal stays until the recording ends and a camera's video
-   * freezes on the last frame. By default the recording continues.
+   * The video counterpart of `noAudio`, for example an iPhone whose screen turned off. Cleared as
+   * soon as a frame arrives. Not raised while the source is `disconnected` or its capture failed
+   * (`captureFailed`). By default the recording continues.
    */
   | 'noVideo'
   /**
