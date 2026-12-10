@@ -1,1 +1,1 @@
-# recordkit-rpc 0.107.0
+# recordkit-rpc 0.108.0
